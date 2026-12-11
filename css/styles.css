@@ -2074,12 +2074,8 @@ ul {
   outline: 2px solid #fff;
 }
 
-/* Was position: fixed (Webflow export), which took the button out of the layout so
-   its container (and the glitch canvas sized from it) didn't include its height.
-   relative + isolation keeps the z-index:-1 background inside the button the same way. */
 .copy-email-button.is-bazzle-snap {
-  position: relative;
-  isolation: isolate;
+  position: fixed;
 }
 
 .copy-email-icon__wrap {
@@ -2195,12 +2191,12 @@ ul {
   font-weight: 700;
 }
 
-/* A real <img> (was a div with a background image) so the glitch can read its pixels. */
 .about-image {
   object-fit: cover;
-  object-position: 50%;
+  background-image: url('../media/about-me-photo.jpg');
   height: 16rem;
-  min-width: 0;
+  background-position: 50%;
+  background-size: cover;
   border-radius: 2px;
   flex: 1 0 0;
   display: block;
@@ -2498,10 +2494,6 @@ ul {
 }
 
 @media screen and (max-width: 479px) {
-  h1 {
-    max-width: 300px;
-  }
-
   h5 {
     font-size: 1em;
   }
@@ -2529,13 +2521,13 @@ ul {
   }
 
   .hero-top-line.retro-type {
-    font-size: 2.5em;
+    font-size: 3.4em;
   }
 
   .hero-bottom-line.retro-type {
     direction: ltr;
     white-space: normal;
-    font-size: 2.5em;
+    font-size: 3.4em;
   }
 
   .hero-heading {
@@ -2695,58 +2687,4 @@ ul {
 
 [data-modal-name][data-modal-status="active"] {
   display: flex;
-}
-/* Glitch effect (js/glitch.js + js/glitch-init.js) */
-.glitch-host {
-  position: relative;
-  isolation: isolate;
-}
-
-.glitch-live {
-  width: 100%;
-}
-
-.glitch-source {
-  display: block;
-  width: 100%;
-}
-
-.glitch-output {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-/* The header is fixed; when it's wrapped for glitching, the wrapper takes over
-   the fixed positioning and the header sits normally inside it. */
-.glitch-header {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  z-index: 100;
-}
-
-.glitch-header .header {
-  position: relative;
-}
-
-/* Per-image glitch hosts (browsers without html-in-canvas). */
-.glitch-media {
-  display: block;
-  width: 100%;
-}
-
-/* Modal close buttons are absolutely positioned in the card's corner; when wrapped
-   for glitching, the wrapper takes over that positioning. */
-.glitch-corner {
-  position: absolute;
-  top: 0;
-  right: 0;
-}
-
-.glitch-corner .modal__btn-close {
-  position: relative;
 }
