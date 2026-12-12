@@ -273,9 +273,12 @@ function initGalleryOverlayTransitionFlip() {
         });
     });
 
-    // Close overlay on ESC key
+    // Close overlay on ESC key. While a drawer (About Me / Contact) is open, Escape
+    // belongs to the drawer (side-modal.js closes it), so leave the project open.
     document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") closeOverlay();
+        if (e.key !== "Escape") return;
+        if (document.querySelector('[data-modal-group-status="active"]')) return;
+        closeOverlay();
     });
 
     // Close overlay on close button click

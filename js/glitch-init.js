@@ -335,7 +335,13 @@
         document.addEventListener("click", onActivate, { capture: true }); // keyboard activation
     }
 
+    // Desktop only: index.html loads these scripts only when this matches; this check
+    // keeps the rule if the scripts are ever loaded another way. Keep the query in
+    // step with index.html. Checked once on load, so resizing doesn't toggle it.
+    const GLITCH_DESKTOP = "(min-width: 992px) and (hover: hover) and (pointer: fine)";
+
     function init() {
+        if (!window.matchMedia(GLITCH_DESKTOP).matches) return;
         if (G.supportsHtmlInCanvas()) initLive();
         else initMedia();
         remeasureAfterTransitions();
