@@ -1,3 +1,5 @@
+![The portfolio's home page: the headline "Designing stuff that doesn't f***ing suck" in a pixel font, with a project list, About me and Get in touch buttons, over a dark animated gradient](media/portfolio-example.webp)
+
 # Brandon D'Adam — Portfolio
 
 The source for [brandondadam.design](https://brandondadam.design), my design portfolio. It's a single static page with no framework or build step: HTML, CSS and plain JavaScript, hosted for free on GitHub Pages.
