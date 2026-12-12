@@ -776,7 +776,7 @@
 
   <!-- Modals -->
   <div data-modal-group-status="not-active" class="modal">
-    <div data-hover="" data-modal-close="" class="modal__dark"></div>
+    <div data-modal-close="" class="modal__dark"></div>
     <!-- Contact Modal -->
     <div data-modal-status="not-active" data-modal-name="contact" class="modal__card">
       <div class="modal__scroll">
@@ -803,7 +803,7 @@
             </button></div>
         </div>
       </div>
-      <div data-hover="" data-modal-close="" class="modal__btn-close"><img src="media/Close---Black.svg" loading="lazy"
+      <div data-modal-close="" class="modal__btn-close"><img src="media/Close---Black.svg" loading="lazy"
           alt="An X used to indicate this pop over is dismissible. "></div>
     </div>
     <!--About Me Modal -->
@@ -818,14 +818,14 @@
             <div class="wrapper_paragraph">
               <p class="paragraph sm dark-type">I&apos;m a designer with 10+ years of experience exploring the intersection of
               technology, design, and the real world. I bring together craft, strategy, and curiosity to solve
-              problems, challenge assumptions, and make things that matter. Along the way, I&apos;ve grown into
+              problems, challenge assumptions, and make things that don't suck. Along the way, I&apos;ve grown into
               design leadership, guiding teams and ambitious initiatives across startups and enterprise
               environments.</p>
               <p class="paragraph sm dark-type">I started my career in R&amp;D labs, consultancies, and startups, drawn to
               experimentation, new ideas, and the challenge of building what&apos;s next. But over time, I grew
-              exhausted by an industry increasingly obsessed with capturing attention, maximizing engagement,
-              and making more for the sake of more. I became more interested in a different question: What if
-              we put that same energy into making technology genuinely useful?</p>
+              exhausted by a tech industry increasingly obsessed with monetizing attention, maximizing engagement,
+              and making more for the sake of more. I became interested in a different question: What if
+              we put that same energy into making quality experiences that subconsciously feel respectful, fulfilling, and delightful?</p>
               <p class="paragraph sm dark-type">That curiosity led me to Cat®, where I work at the intersection of digital and
               physical experiences. I design tools that help people solve real-world problems, from moving more
               dirt and building more roads to managing equipment and reducing environmental impact. It&apos;s a
@@ -839,16 +839,15 @@
           </div>
         </div>
       </div>
-      <div data-hover="" data-modal-close="" class="modal__btn-close"><img src="media/Close---Black.svg" loading="lazy"
+      <div data-modal-close="" class="modal__btn-close"><img src="media/Close---Black.svg" loading="lazy"
           alt="An X used to indicate this pop over is dismissible. " class="close-icon"></div>
     </div>
   </div>
 
-  <canvas id="gradient-canvas" data-transition-in></canvas>
+  <canvas id="gradient-canvas"></canvas>
 
   <script src="js/gradient.js"></script>
 
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/CustomEase.min.js"></script>
@@ -869,6 +868,8 @@
       });
     }
   </script>
+  <!-- Dev only: glitch tuning panel. Shows only on localhost; comment out to remove. -->
+  <script src="js/glitch-controls.js"></script>
 
 </body>
 

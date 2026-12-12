@@ -2074,8 +2074,7 @@ ul {
   outline: 3px #131313;
 }
 
-.copy-email-button:focus-visible,
-.copy-email-button[data-wf-focus-visible] {
+.copy-email-button:focus-visible {
   outline-offset: 4px;
   outline: 2px solid #fff;
 }
@@ -2152,8 +2151,7 @@ ul {
   outline: 3px #131313;
 }
 
-.copy-email-button-2:focus-visible,
-.copy-email-button-2[data-wf-focus-visible] {
+.copy-email-button-2:focus-visible {
   outline-offset: 4px;
   border-style: none;
   outline: 2px solid #fff;

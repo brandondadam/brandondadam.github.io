@@ -3,14 +3,15 @@
 // ("Designing stuff that / Doesn't F***ing Suck" → "Breaking rules that / Don't
 // F***ing Matter"). Hovering off glitches them back.
 //
-// Uses the same Canvas UI Glitch (js/glitch.js) and the same look as the About me /
-// Get in touch buttons: the shared settings (CanvasGlitch.BASE, from glitch-init.js),
-// and each word glitches the way a hovered button does: only inside its own box, in
-// cells spread over a spot sized to it (CanvasGlitch.radiusFor).
+// Uses the same Canvas UI Glitch (js/glitch.js), with the hero target's settings
+// (CanvasGlitch.targets.hero in glitch-init.js, read at every swap so the tuning panel
+// can change them), and each word glitches the way a hovered button does: only inside
+// its own box, in cells spread over a spot sized to it (CanvasGlitch.radiusFor).
 //
 // The glitch can only read pixels from images, video or a canvas, so the words are
-// drawn onto a hidden canvas that the glitch uses as its media. While a swap plays, the real words are hidden and the
-// glitched canvas shows in their place; once it settles, the real words come back.
+// drawn onto a hidden canvas that the glitch uses as its media. While a swap plays,
+// the real words are hidden and the glitched canvas shows in their place; once it
+// settles, the real words come back.
 //
 // Markup: a [data-hero-glitch] container holding .hero-word spans (data-alt = the
 // word it turns into; no data-alt = same word, still glitched) and one
@@ -18,7 +19,8 @@
 
 (function () {
     const G = window.CanvasGlitch;
-    if (!G || !G.BASE || !G.radiusFor) return;
+    if (!G || !G.targets || !G.radiusFor) return;
+    const settings = () => G.targets.hero.config;
 
     // Keep in step with GLITCH_DESKTOP in js/glitch-init.js and the loader in index.html.
     const GLITCH_DESKTOP = "(min-width: 992px) and (hover: hover) and (pointer: fine)";
@@ -74,7 +76,7 @@
         const text = document.createElement("canvas"); // never in the page
         const instance = G.createGlitch(
             { output },
-            { ...G.BASE, trigger: "manual", fit: "fill", media: text }
+            { ...settings(), trigger: "manual", fit: "fill", media: text }
         );
         if (!instance) {
             // No WebGL2: leave the heading exactly as it was.
@@ -117,8 +119,14 @@
         const range = document.createRange();
         function draw() {
             place();
-            // One glitch spot per word, sized like a button's, measured as the words are now.
-            instance.setOptions({ spots: words.map((el) => ({ el, radius: G.radiusFor(el) })) });
+            // Current settings, and one glitch spot per word, sized like a button's and
+            // measured as the words are now.
+            const config = settings();
+            instance.setOptions({
+                ...config,
+                trigger: "manual",
+                spots: words.map((el) => ({ el, radius: G.radiusFor(el, config) })),
+            });
             const box = output.getBoundingClientRect();
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
             const width = Math.max(1, Math.round(box.width * dpr));
@@ -175,6 +183,7 @@
             }
 
             busy = true;
+            const duration = settings().duration; // fixed for this swap
             draw();
             heading.classList.add("is-glitching");
             output.classList.add("is-active");
@@ -187,13 +196,13 @@
                 instance.burst();
             }, SWAP_AT * 1000);
 
-            // Second burst lasts BASE.duration; show the real words once it has settled.
+            // The second burst lasts this swap's duration; show the real words once it has settled.
             setTimeout(() => {
                 heading.classList.remove("is-glitching");
                 output.classList.remove("is-active");
                 busy = false;
                 sync();
-            }, (SWAP_AT + G.BASE.duration) * 1000 + 50);
+            }, (SWAP_AT + duration) * 1000 + 50);
         }
 
         trigger.addEventListener("pointerenter", () => {

@@ -65,10 +65,47 @@
         scanlines: 0,
         flicker: 0,
     };
-    // Shared so other glitch effects (js/hero-glitch.js) use the same look: the
-    // settings, and how big a glitch spot an element gets (radiusFor, below).
+    // Glitch targets: each one's settings are BASE plus its overrides (empty = the
+    // shared look above). Effects read `config` every time they fire, so the dev-only
+    // tuning panel (js/glitch-controls.js) can change it live; paste the panel's
+    // output here as overrides. `label` and `hint` are only shown in the panel.
+    const TARGETS = {
+        hero: {
+            label: "Hero heading",
+            hint: "Hover F***ing in the heading.",
+            overrides: {
+                // Timing
+                intensity: 0.65,
+                duration: 0.15,
+                rate: 14,
+                radius: 297,
+                // Tearing
+                slices: 11,
+                shift: 108,
+                blocks: 0.15,
+                jitter: 2.5,
+            },
+        },
+        interactive: {
+            label: "Buttons & links",
+            hint: "Hover a button or link. Chrome's live mode only: other browsers can't glitch them.",
+            overrides: {},
+        },
+        media: {
+            label: "Images & video",
+            hint: "Hover a project image or video, or the About Me photo.",
+            overrides: {},
+        },
+    };
+    Object.values(TARGETS).forEach((target) => {
+        target.config = { ...BASE, ...target.overrides };
+    });
+
+    // Shared with js/hero-glitch.js and js/glitch-controls.js: the settings, and how
+    // big a glitch spot an element gets (radiusFor, below).
     G.BASE = BASE;
-    G.radiusFor = (el) => radiusFor(el);
+    G.targets = TARGETS;
+    G.radiusFor = (el, config) => radiusFor(el, config);
 
     // What can glitch on hover in live-HTML mode: interactive elements (an image
     // inside a link counts as the link) plus images and videos.
@@ -123,7 +160,7 @@
         sizer.observe(el);
 
         // Starts with hover off; the pointer gate below turns it on per element.
-        const instance = G.createGlitch({ source, content: el, output }, { ...BASE, trigger: "manual" });
+        const instance = G.createGlitch({ source, content: el, output }, { ...TARGETS.interactive.config, trigger: "manual" });
         if (!instance) {
             // Couldn't start (e.g. no WebGL2): put the element back exactly as it was.
             sizer.disconnect();
@@ -147,11 +184,17 @@
         return null;
     }
 
+    // Settings for whatever's hovered in live-HTML mode: images/videos or controls.
+    function configFor(el) {
+        return el.matches(MEDIA) ? TARGETS.media.config : TARGETS.interactive.config;
+    }
+
     // Glitch spot sized to the element: half its longest side, between MIN_RADIUS
-    // and BASE.radius. Images/videos use BASE.radius (0 = the whole region).
-    function radiusFor(el) {
-        if (el.matches(MEDIA)) return BASE.radius;
-        const cap = BASE.radius > 0 ? BASE.radius : Infinity;
+    // and the settings' radius. Images/videos use the radius as is (0 = the whole
+    // region). `config` defaults to the element's own target's settings.
+    function radiusFor(el, config = configFor(el)) {
+        if (el.matches(MEDIA)) return config.radius;
+        const cap = config.radius > 0 ? config.radius : Infinity;
         const rect = el.getBoundingClientRect();
         return Math.round(Math.min(Math.max(Math.max(rect.width, rect.height) / 2, MIN_RADIUS), cap));
     }
@@ -199,7 +242,10 @@
             regions.forEach((r) => r.instance.setOptions({ intensity: 0 }));
             clearTimeout(quietTimer);
             quietTimer = setTimeout(() => {
-                regions.forEach((r) => r.instance.setOptions({ intensity: BASE.intensity }));
+                regions.forEach((r) => {
+                    const config = r.target ? configFor(r.target) : TARGETS.interactive.config;
+                    r.instance.setOptions({ intensity: config.intensity });
+                });
             }, QUIET_MS);
         }
         const onActivate = (event) => {
@@ -224,7 +270,13 @@
                     if (r.target === target && r.state === "hover") return;
                     r.target = target;
                     r.state = "hover";
-                    r.instance.setOptions({ trigger: "hover", radius: radiusFor(target), clip: target });
+                    // The target's current settings, picked up on every landing.
+                    r.instance.setOptions({
+                        ...configFor(target),
+                        trigger: "hover",
+                        radius: radiusFor(target),
+                        clip: target,
+                    });
                 } else if (r.state !== "manual") {
                     r.state = "manual";
                     r.instance.setOptions({ trigger: "manual" });
@@ -293,16 +345,17 @@
 
         function activate(host) {
             if (active.has(host)) {
-                // Mark as most recently hovered.
+                // Mark as most recently hovered, and pick up any settings changes.
                 const entry = active.get(host);
                 active.delete(host);
                 active.set(host, entry);
+                entry.instance.setOptions({ ...TARGETS.media.config });
                 return;
             }
             while (active.size >= MAX_ACTIVE) release(active.keys().next().value);
             const output = makeOutput();
             host.appendChild(output);
-            const instance = G.createGlitch({ output, content: host }, BASE);
+            const instance = G.createGlitch({ output, content: host }, { ...TARGETS.media.config });
             if (!instance) {
                 output.remove();
                 return;
