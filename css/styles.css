@@ -2074,8 +2074,7 @@ ul {
   outline: 3px #131313;
 }
 
-.copy-email-button:focus-visible,
-.copy-email-button[data-wf-focus-visible] {
+.copy-email-button:focus-visible {
   outline-offset: 4px;
   outline: 2px solid #fff;
 }
@@ -2152,8 +2151,7 @@ ul {
   outline: 3px #131313;
 }
 
-.copy-email-button-2:focus-visible,
-.copy-email-button-2[data-wf-focus-visible] {
+.copy-email-button-2:focus-visible {
   outline-offset: 4px;
   border-style: none;
   outline: 2px solid #fff;
@@ -2773,4 +2771,41 @@ html.is-drawer-open body {
 
 .glitch-corner .modal__btn-close {
   position: relative;
+}
+
+/* Hero heading glitch (js/hero-glitch.js, desktop only). Each word is its own box so
+   the words before the trigger can hold a fixed width while their text changes. */
+.hero-word {
+  display: inline-block;
+}
+
+.hero-word.is-locked {
+  text-align: right;
+}
+
+.has-hero-glitch {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Sized and placed over the heading by the script (a little past it on every side). */
+.hero-glitch-output {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 1;
+}
+
+.has-hero-glitch [data-hero-glitch-trigger] {
+  position: relative;
+  z-index: 2;
+}
+
+/* While a swap plays, the glitched canvas stands in for the words. */
+.hero-glitch-output.is-active {
+  opacity: 1;
+}
+
+.has-hero-glitch.is-glitching .hero-word {
+  visibility: hidden;
 }

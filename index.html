@@ -134,11 +134,15 @@
 
       <!-- Hero Content -->
       <div id="hero-content" class="hero-content hide-me">
-        <div class="hero-heading">
+        <!-- Hovering "F***ing" glitches the other words into their data-alt text
+             (js/hero-glitch.js, desktop only). -->
+        <div class="hero-heading" data-hero-glitch>
           <h1 class="hero-top-line retro-type">
-            Designing stuff that</h1>
+            <span class="hero-word" data-alt="Breaking">Designing</span> <span class="hero-word"
+              data-alt="Rules">stuff</span> <span class="hero-word">that</span></h1>
           <h1 class="hero-bottom-line retro-type">
-            Doesn&#x27;t <span data-scramble="load" data-scramble-hover="link" class="special-text">F***ing</span> Suck
+            <span class="hero-word" data-alt="Don&#x27;t">Doesn&#x27;t</span> <span data-hero-glitch-trigger
+              class="special-text">F***ing</span> <span class="hero-word" data-alt="Matter">Suck</span>
           </h1>
         </div>
         <div class="hero-button-group">
@@ -772,7 +776,7 @@
 
   <!-- Modals -->
   <div data-modal-group-status="not-active" class="modal">
-    <div data-hover="" data-modal-close="" class="modal__dark"></div>
+    <div data-modal-close="" class="modal__dark"></div>
     <!-- Contact Modal -->
     <div data-modal-status="not-active" data-modal-name="contact" class="modal__card">
       <div class="modal__scroll">
@@ -799,7 +803,7 @@
             </button></div>
         </div>
       </div>
-      <div data-hover="" data-modal-close="" class="modal__btn-close"><img src="media/Close---Black.svg" loading="lazy"
+      <div data-modal-close="" class="modal__btn-close"><img src="media/Close---Black.svg" loading="lazy"
           alt="An X used to indicate this pop over is dismissible. "></div>
     </div>
     <!--About Me Modal -->
@@ -812,35 +816,38 @@
           </div>
           <div class="about-me_content">
             <div class="wrapper_paragraph">
-              <p class="paragraph sm dark-type">I&apos;m a designer with 10+ years of experience in tech, blending craft, strategy, and
-              curiosity to create meaningful work. Over the years, I&apos;ve grown into design leadership,
-              guiding teams and initiatives across startups and enterprise environments.</p>
-              <p class="paragraph sm dark-type">Early in my career, I worked in R&amp;D labs, consultancies, and startups, energized by
-              experimentation and building what&apos;s next. But over time, I grew exhausted by an industry
-              increasingly focused on capturing attention, maximizing engagement, and shipping more for the
-              sake of more. I wanted to see technology put to better use, solving meaningful problems rather
-              than creating new reasons to stay glued to a screen.</p>
-              <p class="paragraph sm dark-type">That led me to Cat®, where I design tools that bridge the digital and physical worlds, helping
-              people do meaningful work beyond their devices. From moving more dirt and building more roads
-              to managing equipment and environmental impact.</p>
-              <p class="paragraph sm dark-type">It&apos;s also what inspired me to build KIC, an experimental creative studio exploring more
-              thoughtful approaches to technology and design. A space to challenge conventions, follow
-              curiosity, and create things that prioritize lasting value, human connection, and the world
-              beyond our screens.</p>
+              <p class="paragraph sm dark-type">I&apos;m a designer with 10+ years of experience exploring the intersection of
+              technology, design, and the real world. I bring together craft, strategy, and curiosity to solve
+              problems, challenge assumptions, and make things that don't suck. Along the way, I&apos;ve grown into
+              design leadership, guiding teams and ambitious initiatives across startups and enterprise
+              environments.</p>
+              <p class="paragraph sm dark-type">I started my career in R&amp;D labs, consultancies, and startups, drawn to
+              experimentation, new ideas, and the challenge of building what&apos;s next. But over time, I grew
+              exhausted by a tech industry increasingly obsessed with monetizing attention, maximizing engagement,
+              and making more for the sake of more. I became interested in a different question: What if
+              we put that same energy into making quality experiences that subconsciously feel respectful, fulfilling, and delightful?</p>
+              <p class="paragraph sm dark-type">That curiosity led me to Cat®, where I work at the intersection of digital and
+              physical experiences. I design tools that help people solve real-world problems, from moving more
+              dirt and building more roads to managing equipment and reducing environmental impact. It&apos;s a
+              reminder of what technology can do when it serves a greater purpose: helping people accomplish
+              more beyond the screen.</p>
+              <p class="paragraph sm dark-type">I&apos;m still driven by experimentation and what&apos;s possible. But I believe
+              designing stuff that doesn&apos;t suck means asking better questions, challenging rules that
+              don&apos;t matter, and caring about what we put into the world. Less noise, more substance. Less
+              for the sake of more, and more of what actually matters.</p>
             </div>
           </div>
         </div>
       </div>
-      <div data-hover="" data-modal-close="" class="modal__btn-close"><img src="media/Close---Black.svg" loading="lazy"
+      <div data-modal-close="" class="modal__btn-close"><img src="media/Close---Black.svg" loading="lazy"
           alt="An X used to indicate this pop over is dismissible. " class="close-icon"></div>
     </div>
   </div>
 
-  <canvas id="gradient-canvas" data-transition-in></canvas>
+  <canvas id="gradient-canvas"></canvas>
 
   <script src="js/gradient.js"></script>
 
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/CustomEase.min.js"></script>
@@ -850,10 +857,10 @@
   <script src="js/load-animations.js"></script>
   <!-- Glitch effect: desktop only (wider than the 991px tablet breakpoint, with a mouse or
        trackpad). Phones and tablets never download it. Checked once on load. Keep the
-       query in step with GLITCH_DESKTOP in js/glitch-init.js. -->
+       query in step with GLITCH_DESKTOP in js/glitch-init.js and js/hero-glitch.js. -->
   <script>
     if (window.matchMedia("(min-width: 992px) and (hover: hover) and (pointer: fine)").matches) {
-      ["js/glitch.js", "js/glitch-init.js"].forEach(function (src) {
+      ["js/glitch.js", "js/glitch-init.js", "js/hero-glitch.js"].forEach(function (src) {
         var script = document.createElement("script");
         script.src = src;
         script.async = false; // run in order: glitch-init.js needs glitch.js first
@@ -861,6 +868,8 @@
       });
     }
   </script>
+  <!-- Dev only: glitch tuning panel. Shows only on localhost; comment out to remove. -->
+  <script src="js/glitch-controls.js"></script>
 
 </body>
 
