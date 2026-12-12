@@ -2,7 +2,9 @@
  * Glitch: vanilla build of the Canvas UI Glitch component (https://canvasui.dev/docs/components/glitch).
  * Ported from components/canvasui/Glitch.tsx: React wrapper removed, TypeScript stripped.
  * Site patch: adds a `clip` option (an Element); when set, glitching is confined to
- * that element's box. Search for "[site patch]".
+ * that element's box. Also adds a `spots` option (up to 8 { el, radius }); when set,
+ * glitching happens only inside those elements' boxes, in the same 28px cells the
+ * cursor focus uses, centred on each element. Search for "[site patch]".
  * Exposes window.CanvasGlitch = { createGlitch, GLITCH_PRESETS, resolveGlitchOptions, supportsHtmlInCanvas }.
  *
  * # MIT + Commons Clause License Condition v1.0
@@ -241,7 +243,11 @@ var CanvasGlitch = (() => {
     scanlines: 0,
     flicker: 0,
     // [site patch] Element whose box limits where the glitch can appear; null = no limit.
-    clip: null
+    clip: null,
+    // [site patch] Up to 8 { el, radius }: glitch only inside each element's box, in
+    // cells thinning out from its centre over `radius` CSS px (like the cursor focus,
+    // one per element). Replaces the cursor focus while set; null = off.
+    spots: null
   };
   var GLITCH_PRESETS = {
     signal: {},
@@ -429,6 +435,9 @@ uniform float uLegibility;
 uniform float uVeil;
 uniform vec3 uFocus;
 uniform vec4 uClip; // [site patch] x, y, w, h in CSS px; w <= 0 means no clip
+uniform vec4 uSpotBox[8]; // [site patch] x, y, w, h in CSS px
+uniform float uSpotRadius[8]; // [site patch] CSS px
+uniform float uSpotCount; // [site patch] 0 = spots off
 uniform vec2 uAxis;
 uniform float uSlices;
 uniform float uShift;
@@ -495,7 +504,21 @@ void main () {
   bool content = uHasContent * framed > 0.5;
 
   float e = uAmp;
-  if (uFocus.z > 0.0 && e > 0.0) {
+  // [site patch] Spots: each element box glitches like the cursor focus centred on it.
+  if (uSpotCount > 0.5 && e > 0.0) {
+    vec2 cellId = floor(S / 28.0);
+    float pickCell = hash12(cellId + uSeed * 0.37) * 0.998 + 0.001;
+    float hit = 0.0;
+    for (int i = 0; i < 8; i++) {
+      if (float(i) >= uSpotCount) break;
+      vec4 b = uSpotBox[i];
+      float inside = step(b.x, S.x) * step(b.y, S.y)
+        * step(S.x, b.x + b.z) * step(S.y, b.y + b.w);
+      float d = distance((cellId + 0.5) * 28.0, b.xy + b.zw * 0.5) / max(uSpotRadius[i], 1.0);
+      hit = max(hit, inside * step(pickCell, 1.0 - smoothstep(0.35, 1.0, d)));
+    }
+    e *= hit;
+  } else if (uFocus.z > 0.0 && e > 0.0) {
     vec2 spot = floor(S / 28.0);
     float d = distance((spot + 0.5) * 28.0, uFocus.xy) / uFocus.z;
     float local = 1.0 - smoothstep(0.35, 1.0, d);
@@ -1333,6 +1356,23 @@ void main () {
       } else {
         gl.uniform4f(u.uClip, 0, 0, 0, 0);
       }
+      // [site patch] Spot boxes, measured each frame like the clip box.
+      const spots = Array.isArray(config.spots)
+        ? config.spots.filter((spot) => spot && spot.el && spot.el.isConnected).slice(0, 8)
+        : [];
+      if (spots.length) {
+        const o = output.getBoundingClientRect();
+        const boxes = new Float32Array(32);
+        const radii = new Float32Array(8);
+        spots.forEach((spot, i) => {
+          const r = spot.el.getBoundingClientRect();
+          boxes.set([r.left - o.left, r.top - o.top, r.width, r.height], i * 4);
+          radii[i] = spot.radius || Math.max(r.width, r.height) / 2;
+        });
+        gl.uniform4fv(u["uSpotBox[0]"], boxes);
+        gl.uniform1fv(u["uSpotRadius[0]"], radii);
+      }
+      gl.uniform1f(u.uSpotCount, spots.length);
       gl.uniform2f(u.uAxis, Math.cos(angle), Math.sin(angle));
       gl.uniform1f(u.uSlices, Math.max(config.slices, 3));
       gl.uniform1f(u.uShift, Math.max(config.shift, 0));

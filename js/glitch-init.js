@@ -65,6 +65,10 @@
         scanlines: 0,
         flicker: 0,
     };
+    // Shared so other glitch effects (js/hero-glitch.js) use the same look: the
+    // settings, and how big a glitch spot an element gets (radiusFor, below).
+    G.BASE = BASE;
+    G.radiusFor = (el) => radiusFor(el);
 
     // What can glitch on hover in live-HTML mode: interactive elements (an image
     // inside a link counts as the link) plus images and videos.
