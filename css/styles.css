@@ -218,6 +218,7 @@ ul {
   align-items: flex-end;
   width: 100%;
   min-height: 100vh;
+  min-height: 100svh;
   padding: 10em 1.75em 1.75em;
   display: flex;
 }
@@ -1289,6 +1290,7 @@ ul {
   width: 100%;
   max-width: 1280px;
   min-height: 59vh;
+  min-height: 59svh;
   margin-right: auto;
   display: grid;
 }
@@ -1865,6 +1867,8 @@ ul {
   display: flex;
   position: relative;
   overflow: scroll;
+  /* Reaching the end of the drawer's text doesn't carry on scrolling the page. */
+  overscroll-behavior: contain;
 }
 
 .modal__btn-close-bar {
@@ -2015,6 +2019,8 @@ ul {
 }
 
 .wrapper_paragraph {
+  grid-column-gap: .875em;
+  grid-row-gap: .875em;
   flex-flow: column;
   display: flex;
   padding: 0 0 0 2.25em;
@@ -2074,8 +2080,12 @@ ul {
   outline: 2px solid #fff;
 }
 
+/* Was position: fixed (Webflow export), which took the button out of the layout so
+   its container (and the glitch canvas sized from it) didn't include its height.
+   relative + isolation keeps the z-index:-1 background inside the button the same way. */
 .copy-email-button.is-bazzle-snap {
-  position: fixed;
+  position: relative;
+  isolation: isolate;
 }
 
 .copy-email-icon__wrap {
@@ -2191,12 +2201,12 @@ ul {
   font-weight: 700;
 }
 
+/* A real <img> (was a div with a background image) so the glitch can read its pixels. */
 .about-image {
   object-fit: cover;
-  background-image: url('../media/about-me-photo.jpg');
+  object-position: 50%;
   height: 16rem;
-  background-position: 50%;
-  background-size: cover;
+  min-width: 0;
   border-radius: 2px;
   flex: 1 0 0;
   display: block;
@@ -2277,6 +2287,7 @@ ul {
     grid-row-gap: 0vw;
     max-width: none;
     min-height: 60vh;
+    min-height: 60svh;
     margin-left: auto;
   }
 }
@@ -2293,6 +2304,7 @@ ul {
 
   .hero-inner {
     min-height: 60vh;
+    min-height: 60svh;
   }
 
   .paragraph.section-3 {
@@ -2359,6 +2371,7 @@ ul {
     grid-auto-columns: 1fr;
     grid-auto-flow: column;
     min-height: 62vh;
+    min-height: 62svh;
     padding-top: 2em;
     padding-bottom: 12em;
     padding-right: 4em;
@@ -2494,14 +2507,16 @@ ul {
 }
 
 @media screen and (max-width: 479px) {
+  h1 {
+    max-width: 300px;
+  }
+
   h5 {
     font-size: 1em;
   }
 
   .main-section {
-    padding-bottom: 1.5em;
-    padding-left: 1.5em;
-    padding-right: 1.5em;
+    padding: 8em 1.5em 1.5em;
   }
 
   .header {
@@ -2509,10 +2524,11 @@ ul {
   }
 
   .projects {
-    grid-column-gap: 1.5em;
-    grid-row-gap: 1.5em;
+    grid-column-gap: 1em;
+    grid-row-gap: 1em;
     flex-flow: column;
-    width: 22em;
+    width: 100%;
+    max-width: 22em;
   }
 
   .hero-content {
@@ -2521,13 +2537,13 @@ ul {
   }
 
   .hero-top-line.retro-type {
-    font-size: 3.4em;
+    font-size: 2.5em;
   }
 
   .hero-bottom-line.retro-type {
     direction: ltr;
     white-space: normal;
-    font-size: 3.4em;
+    font-size: 2.5em;
   }
 
   .hero-heading {
@@ -2565,13 +2581,18 @@ ul {
   }
 
   .hero-inner {
-    grid-column-gap: 10em;
-    grid-row-gap: 10em;
+    grid-column-gap: 4em;
+    grid-row-gap: 4em;
     min-height: 60vh;
+    min-height: 60svh;
     padding-top: 0;
     padding-bottom: 8em;
     padding-right: 0;
   }
+
+  .project-title {
+  font-size: 1.1em;
+}
 
   .project-hero-image {
     aspect-ratio: 10 / 12;
@@ -2596,7 +2617,7 @@ ul {
   }
 
   .main-title__list {
-    grid-row-gap: .43em;
+    grid-row-gap: .15em;
   }
 
   .main-title__item {
@@ -2651,6 +2672,8 @@ ul {
   }
 
   .wrapper_paragraph {
+    grid-column-gap: .875em;
+    grid-row-gap: .875em;
     padding-top: 1.5em;
     padding: 0 0 0 2.25em;
   }
@@ -2687,4 +2710,67 @@ ul {
 
 [data-modal-name][data-modal-status="active"] {
   display: flex;
+}
+
+/* Freeze the page behind an open drawer (About Me / Contact). side-modal.js adds
+   this class on open and removes it once the close animation ends; it also blocks
+   wheel and touch input outside the drawer's text. */
+html.is-drawer-open,
+html.is-drawer-open body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+/* Glitch effect (js/glitch.js + js/glitch-init.js) */
+.glitch-host {
+  position: relative;
+  isolation: isolate;
+}
+
+.glitch-live {
+  width: 100%;
+}
+
+.glitch-source {
+  display: block;
+  width: 100%;
+}
+
+.glitch-output {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* The header is fixed; when it's wrapped for glitching, the wrapper takes over
+   the fixed positioning and the header sits normally inside it. */
+.glitch-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 100;
+}
+
+.glitch-header .header {
+  position: relative;
+}
+
+/* Per-image glitch hosts (browsers without html-in-canvas). */
+.glitch-media {
+  display: block;
+  width: 100%;
+}
+
+/* Modal close buttons are absolutely positioned in the card's corner; when wrapped
+   for glitching, the wrapper takes over that positioning. */
+.glitch-corner {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+.glitch-corner .modal__btn-close {
+  position: relative;
 }

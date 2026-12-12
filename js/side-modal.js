@@ -12,6 +12,61 @@ function initModalBasic() {
 
     let activeTimeline = null;
 
+    // ── Page scroll lock while a drawer is open ──────────────────────────────
+    // The .is-drawer-open class (styles.css) sets overflow: hidden on the page.
+    // Some browsers still let wheel/touch input move the page or bounce it, so the
+    // input itself is blocked too: anywhere outside the drawer's text, and inside
+    // it once the text can't scroll any further that way.
+    const pageScrollLock = (() => {
+        const root = document.documentElement;
+        let locked = false;
+        let lastTouchY = 0;
+
+        // Can the drawer's scroll area under `target` still scroll by `deltaY`?
+        function drawerCanScroll(target, deltaY) {
+            const scroller = target instanceof Element ? target.closest('.modal__scroll') : null;
+            if (!scroller || deltaY === 0) return false;
+            if (deltaY > 0) return scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 1;
+            return scroller.scrollTop > 0;
+        }
+
+        function onWheel(event) {
+            const deltaY = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : 0;
+            if (!drawerCanScroll(event.target, deltaY)) event.preventDefault();
+        }
+
+        function onTouchStart(event) {
+            lastTouchY = event.touches[0].clientY;
+        }
+
+        function onTouchMove(event) {
+            if (event.touches.length > 1) return; // leave pinch-zoom alone
+            const y = event.touches[0].clientY;
+            const deltaY = lastTouchY - y; // finger moving up scrolls content down
+            lastTouchY = y;
+            if (event.cancelable && !drawerCanScroll(event.target, deltaY)) event.preventDefault();
+        }
+
+        return {
+            lock() {
+                if (locked) return;
+                locked = true;
+                root.classList.add('is-drawer-open');
+                document.addEventListener('wheel', onWheel, { passive: false, capture: true });
+                document.addEventListener('touchstart', onTouchStart, { passive: true, capture: true });
+                document.addEventListener('touchmove', onTouchMove, { passive: false, capture: true });
+            },
+            unlock() {
+                if (!locked) return;
+                locked = false;
+                root.classList.remove('is-drawer-open');
+                document.removeEventListener('wheel', onWheel, { capture: true });
+                document.removeEventListener('touchstart', onTouchStart, { capture: true });
+                document.removeEventListener('touchmove', onTouchMove, { capture: true });
+            },
+        };
+    })();
+
     function openModal(modalTargetName) {
         const targetTrigger = document.querySelector(`[data-modal-target="${modalTargetName}"]`);
         const targetCard = document.querySelector(`[data-modal-name="${modalTargetName}"]`);
@@ -27,6 +82,7 @@ function initModalBasic() {
         if (modalGroup) {
             modalGroup.setAttribute('data-modal-group-status', 'active');
         }
+        pageScrollLock.lock();
 
         // Reset scroll position — the card's internal scroll container
         // persists in the DOM between opens, so it keeps whatever
@@ -54,6 +110,7 @@ function initModalBasic() {
                 if (modalGroup) {
                     modalGroup.setAttribute('data-modal-group-status', 'not-active');
                 }
+                pageScrollLock.unlock();
             }
         });
 
@@ -69,7 +126,11 @@ function initModalBasic() {
 
     // Open modal
     modalTargets.forEach((modalTarget) => {
-        modalTarget.addEventListener('click', function () {
+        modalTarget.addEventListener('click', function (event) {
+            // The triggers are <a href="#">. Following the link would clear the URL
+            // hash, and view-projects.js closes the open project when the hash clears,
+            // so the drawer must open over the project without navigating.
+            event.preventDefault();
             openModal(this.getAttribute('data-modal-target'));
         });
     });
